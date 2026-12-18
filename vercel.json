@@ -1,0 +1,6 @@
+{
+  "rewrites": [
+    { "source": "/", "has": [{ "type": "query", "key": "f" }], "destination": "/api/share" },
+    { "source": "/dl/:path*", "destination": "https://jsmigezufutnhqaqmxvr.supabase.co/storage/v1/object/public/files/:path*" }
+  ]
+}

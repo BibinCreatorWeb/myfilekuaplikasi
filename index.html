@@ -1,0 +1,548 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lempar.in - Upload dan bagikan file</title>
+<meta name="description" content="Upload APK, MP3, video, dan dokumen, lalu bagikan link unduhnya ke siapa saja.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Lempar.in">
+<meta property="og:title" content="Unduh file di Lempar.in">
+<meta property="og:description" content="Developer membagikan file ke kamu. Klik link untuk mengunduh.">
+<meta property="og:image" content="https://cdn.nekohime.site/file/mgp8gort.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect x='3' y='3' width='26' height='26' fill='%23FFD23F' stroke='%2316130F' stroke-width='3'/%3E%3Cpath d='M16 23V9m0 0-6 6m6-6 6 6' stroke='%2316130F' stroke-width='3' fill='none'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@500;700;800&family=Work+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<script src="https://cdn.tailwindcss.com"></script>
+<script>
+tailwind.config = {
+  theme: { extend: {
+    fontFamily: { display: ['"Bricolage Grotesque"', 'sans-serif'], body: ['"Work Sans"', 'sans-serif'] },
+    colors: { paper: '#FFF6E0', ink: '#16130F', sun: '#FFD23F', coral: '#FF6F59', sky: '#59B8FF', mint: '#4ADE9A', grape: '#B794F6' },
+    boxShadow: { nb: '5px 5px 0 0 #16130F', nbsm: '3px 3px 0 0 #16130F', nblg: '8px 8px 0 0 #16130F' }
+  } }
+}
+</script>
+<style>
+  html { scroll-behavior: smooth; }
+  body { background-color: #FFF6E0; background-image: radial-gradient(#16130F22 1.4px, transparent 1.4px); background-size: 22px 22px; }
+  .nb { border: 3px solid #16130F; box-shadow: 5px 5px 0 0 #16130F; }
+  .press { transition: transform .12s, box-shadow .12s; }
+  .press:hover { transform: translate(-2px,-2px); box-shadow: 7px 7px 0 0 #16130F; }
+  .press:active { transform: translate(4px,4px); box-shadow: 1px 1px 0 0 #16130F; }
+  .drop-on { background: #FFD23F !important; transform: rotate(-1deg); }
+  .stripe { background-image: repeating-linear-gradient(-45deg, #16130F 0 10px, #FFD23F 10px 20px); }
+  @keyframes pop { 0% { transform: scale(.6) rotate(-6deg); opacity: 0 } 70% { transform: scale(1.06) rotate(1deg) } 100% { transform: none; opacity: 1 } }
+  .pop { animation: pop .45s cubic-bezier(.2,.9,.3,1.2) both; }
+  @keyframes slide { from { transform: translateY(20px); opacity: 0 } to { transform: none; opacity: 1 } }
+  .toast { animation: slide .25s ease both; }
+  :focus-visible { outline: 3px solid #16130F; outline-offset: 3px; }
+  @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
+</style>
+</head>
+<body class="font-body text-ink min-h-screen overflow-x-hidden">
+
+<svg width="0" height="0" class="absolute" aria-hidden="true">
+  <symbol id="i-up" viewBox="0 0 24 24"><path d="M12 16V4m0 0L7 9m5-5 5 5M4 20h16" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="square"/></symbol>
+  <symbol id="i-down" viewBox="0 0 24 24"><path d="M12 4v12m0 0-5-5m5 5 5-5M4 20h16" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="square"/></symbol>
+  <symbol id="i-link" viewBox="0 0 24 24"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="square"/></symbol>
+  <symbol id="i-share" viewBox="0 0 24 24"><path d="M18 8a3 3 0 1 0 0-6 3 3 0 0 0 0 6ZM6 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6Zm12 7a3 3 0 1 0 0-6 3 3 0 0 0 0 6ZM8.6 13.5l6.8 4M15.4 6.5l-6.8 4" fill="none" stroke="currentColor" stroke-width="2.4"/></symbol>
+  <symbol id="i-search" viewBox="0 0 24 24"><path d="m20 20-4.5-4.5M17 10.5a6.5 6.5 0 1 1-13 0 6.5 6.5 0 0 1 13 0Z" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="square"/></symbol>
+  <symbol id="i-x" viewBox="0 0 24 24"><path d="m5 5 14 14M19 5 5 19" stroke="currentColor" stroke-width="3.2" stroke-linecap="square"/></symbol>
+  <symbol id="i-trash" viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3M6 7l1 14h10l1-14M10 11v6M14 11v6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="square"/></symbol>
+  <symbol id="i-android" viewBox="0 0 24 24"><path d="M6 9h12v8a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2V9Zm0 0a6 6 0 0 1 12 0M9 5 7.5 2.5M15 5l1.5-2.5M3 11v5m18-5v5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="square"/><circle cx="9.5" cy="7" r="1" fill="currentColor"/><circle cx="14.5" cy="7" r="1" fill="currentColor"/></symbol>
+  <symbol id="i-audio" viewBox="0 0 24 24"><path d="M9 18V6l11-2v12M9 18a3 3 0 1 1-6 0 3 3 0 0 1 6 0Zm11-2a3 3 0 1 1-6 0 3 3 0 0 1 6 0Z" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="square"/></symbol>
+  <symbol id="i-video" viewBox="0 0 24 24"><path d="M3 6h13v12H3zM16 10l5-3v10l-5-3" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="miter"/></symbol>
+  <symbol id="i-image" viewBox="0 0 24 24"><path d="M3 4h18v16H3zM3 16l5-5 4 4 3-3 6 6M15.5 9.5h.01" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="square"/></symbol>
+  <symbol id="i-doc" viewBox="0 0 24 24"><path d="M6 2h8l5 5v15H6zM14 2v5h5M9 13h7M9 17h7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="square"/></symbol>
+  <symbol id="i-zip" viewBox="0 0 24 24"><path d="M4 3h16v18H4zM12 3v4m0 3v2m0 3v2m0 3v1" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="square"/></symbol>
+  <symbol id="i-file" viewBox="0 0 24 24"><path d="M6 2h8l5 5v15H6zM14 2v5h5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="square"/></symbol>
+</svg>
+
+<header class="px-4 pt-4 sm:px-8">
+  <div class="mx-auto flex max-w-5xl items-center justify-between gap-3">
+    <a href="./" class="nb press flex items-center gap-2 bg-sun px-3 py-2 font-display text-xl font-extrabold">
+      <svg class="h-6 w-6"><use href="#i-up"/></svg>Lempar.in
+    </a>
+    <button id="logout" type="button" class="nb press hidden bg-white px-4 py-2 font-semibold">Keluar</button>
+  </div>
+</header>
+
+<main class="mx-auto max-w-5xl px-4 pb-20 sm:px-8">
+
+  <div id="setupWarn" class="nb mt-6 hidden bg-coral p-4 font-semibold">
+    Supabase belum dikonfigurasi. Isi <code class="bg-white px-1">SUPABASE_URL</code> di bagian script, lalu muat ulang halaman.
+  </div>
+
+  <section id="shared" class="mt-8 hidden"></section>
+
+  <section id="others" class="mt-12 hidden">
+    <div class="flex flex-wrap items-end justify-between gap-3">
+      <h2 class="font-display text-3xl font-extrabold">File lainnya</h2>
+      <span id="ocount" class="nb bg-sun px-3 py-1 font-semibold">0 file</span>
+    </div>
+    <div id="ogrid" class="mt-5 grid gap-5 sm:grid-cols-2"></div>
+    <button id="omore" type="button" class="nb press mt-6 hidden bg-white px-6 py-3 font-display text-lg font-bold">Muat lebih banyak</button>
+  </section>
+
+  <section id="loginBox" class="mt-10 hidden">
+    <div class="nb max-w-md bg-white">
+      <div class="stripe h-3 border-b-[3px] border-ink"></div>
+      <form id="loginForm" class="space-y-4 p-5 sm:p-8">
+        <h1 class="font-display text-4xl font-extrabold leading-none">Masuk dulu</h1>
+        <p>Halaman upload hanya untuk pemilik. Link berbagi tetap bisa dibuka siapa saja tanpa login.</p>
+        <label class="block font-semibold">Email
+          <input id="email" type="email" required autocomplete="username" class="mt-1 w-full border-[3px] border-ink bg-paper px-3 py-3 font-medium">
+        </label>
+        <label class="block font-semibold">Password
+          <input id="password" type="password" required autocomplete="current-password" class="mt-1 w-full border-[3px] border-ink bg-paper px-3 py-3 font-medium">
+        </label>
+        <p id="loginMsg" class="hidden border-[3px] border-ink bg-coral px-3 py-2 font-semibold"></p>
+        <button id="loginBtn" class="nb press w-full bg-sun px-6 py-3 font-display text-lg font-bold">Masuk</button>
+      </form>
+    </div>
+  </section>
+
+  <section id="hero" class="mt-8 hidden sm:mt-12">
+    <h1 class="font-display text-[2.6rem] font-extrabold leading-[0.95] sm:text-7xl">
+      Lempar file,<br>kirim <span class="inline-block -rotate-2 bg-mint px-2 nb">linknya</span>.
+    </h1>
+    <p class="mt-5 max-w-xl text-lg">Upload APK, MP3, video, dokumen, atau arsip. Kamu langsung dapat link yang bisa dikirim ke siapa saja untuk mengunduh.</p>
+
+    <div id="drop" class="nb mt-8 bg-white p-5 transition sm:p-8">
+      <input id="pick" type="file" class="sr-only" multiple>
+      <div class="flex flex-col items-center gap-4 border-[3px] border-dashed border-ink px-4 py-8 text-center sm:py-12">
+        <div class="nb flex h-16 w-16 items-center justify-center bg-sky"><svg class="h-9 w-9"><use href="#i-up"/></svg></div>
+        <p class="font-display text-2xl font-bold">Tarik file ke sini</p>
+        <p class="text-sm">atau pilih dari perangkatmu. Maksimal <span id="maxLabel"></span> per file.</p>
+        <button id="pickBtn" type="button" class="nb press bg-coral px-6 py-3 font-display text-lg font-bold">Pilih file</button>
+      </div>
+      <ul id="queue" class="mt-5 space-y-3"></ul>
+    </div>
+  </section>
+
+  <section id="jelajah" class="mt-16 hidden scroll-mt-6">
+    <div class="flex flex-wrap items-end justify-between gap-3">
+      <h2 class="font-display text-4xl font-extrabold">File terbaru</h2>
+      <span id="count" class="nb bg-sun px-3 py-1 font-semibold">0 file</span>
+    </div>
+
+    <div class="mt-5 flex items-center gap-2 nb bg-white px-3">
+      <svg class="h-5 w-5 shrink-0"><use href="#i-search"/></svg>
+      <input id="q" type="search" placeholder="Cari nama file" aria-label="Cari nama file" class="w-full bg-transparent py-3 font-medium placeholder:text-ink/50 focus:outline-none">
+    </div>
+
+    <div id="chips" class="-mx-4 mt-4 flex gap-2 overflow-x-auto px-4 pb-3 sm:mx-0 sm:flex-wrap sm:px-0" role="tablist"></div>
+
+    <div id="grid" class="mt-3 grid gap-5 sm:grid-cols-2"></div>
+    <p id="empty" class="nb mt-3 hidden bg-white p-6 text-center font-semibold">Belum ada file di kategori ini. Jadilah yang pertama upload.</p>
+  </section>
+</main>
+
+<footer class="border-t-[3px] border-ink bg-ink px-4 py-6 text-center text-sm text-paper">Lempar.in - file kamu disimpan di Supabase Storage.</footer>
+
+<input id="iconPick" type="file" accept="image/*" class="sr-only" tabindex="-1">
+<div id="toasts" class="fixed inset-x-4 bottom-4 z-50 flex flex-col items-center gap-2" aria-live="polite"></div>
+
+<script type="module">
+import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm";
+import JSZip from "https://cdn.jsdelivr.net/npm/jszip@3.10.1/+esm";
+
+const SUPABASE_URL = "https://jsmigezufutnhqaqmxvr.supabase.co";
+const SUPABASE_KEY = "sb_publishable_hTKn_3qMs_Qji3dmyyFOkw_en0NMQM_";
+const BUCKET = "files";
+const MAX_MB = 50;
+const CATS = {
+  apk:   { label: "APK",     icon: "i-android", bg: "bg-mint",  ext: ["apk","xapk","aab"] },
+  audio: { label: "Audio",   icon: "i-audio",   bg: "bg-coral", ext: ["mp3","wav","flac","m4a","ogg","aac"] },
+  video: { label: "Video",   icon: "i-video",   bg: "bg-sky",   ext: ["mp4","mkv","webm","mov","avi","3gp"] },
+  image: { label: "Gambar",  icon: "i-image",   bg: "bg-sun",   ext: ["jpg","jpeg","png","gif","webp","svg"] },
+  doc:   { label: "Dokumen", icon: "i-doc",     bg: "bg-grape", ext: ["pdf","doc","docx","xls","xlsx","ppt","pptx","txt","csv"] },
+  zip:   { label: "Arsip",   icon: "i-zip",     bg: "bg-white", ext: ["zip","rar","7z","tar","gz"] },
+  other: { label: "Lainnya", icon: "i-file",    bg: "bg-paper", ext: [] }
+};
+
+const $ = (s) => document.querySelector(s);
+const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const icon = (id, cls = "h-6 w-6") => `<svg class="${cls}"><use href="#${id}"/></svg>`;
+const catOf = (name) => { const e = name.split(".").pop().toLowerCase(); return Object.keys(CATS).find((k) => CATS[k].ext.includes(e)) || "other"; };
+const fmtSize = (b) => b < 1024 ? b + " B" : b < 1048576 ? (b / 1024).toFixed(1) + " KB" : b < 1073741824 ? (b / 1048576).toFixed(1) + " MB" : (b / 1073741824).toFixed(2) + " GB";
+const fmtDate = (t) => t ? new Date(t).toLocaleDateString("id-ID", { day: "numeric", month: "short", year: "numeric" }) : "baru saja";
+const dl = (u) => (location.protocol.startsWith("http") ? u.replace(/^https?:\/\/[^/]+\/storage\/v1\/object\/public\/files\//, "/dl/") : u);
+const UUID = /[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+const slug = (n) => n.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 50).replace(/-+$/, "");
+let shownFile = null;
+const shareUrl = (id) => {
+  const f = files.find((x) => x.id === id) || (shownFile && shownFile.id === id ? shownFile : null);
+  return location.href.split("?")[0].split("#")[0] + "?f=" + (f && f.slug ? f.slug : id);
+};
+async function freeSlug(name) {
+  const base = slug(name) || "file";
+  const { data } = await sb.from("files").select("slug").like("slug", base + "%");
+  const taken = new Set((data || []).map((r) => r.slug));
+  if (!taken.has(base)) return base;
+  let n = 2;
+  while (taken.has(base + "-" + n)) n++;
+  return base + "-" + n;
+}
+
+async function apkIcon(file) {
+  const zip = await JSZip.loadAsync(file);
+  const names = Object.keys(zip.files).filter((n) => /^res\/.+\.(png|webp)$/i.test(n) && !zip.files[n].dir);
+  const dens = { xxxhdpi: 5, xxhdpi: 4, xhdpi: 3, hdpi: 2, mdpi: 1 };
+  const score = (n) => {
+    const l = n.toLowerCase();
+    let sc = 0;
+    if (l.includes("ic_launcher")) sc += /foreground|background|monochrome/.test(l) ? 40 : 100;
+    else if (l.includes("/mipmap")) sc += 60;
+    else if (/icon|logo/.test(l)) sc += 20;
+    else return 0;
+    if (l.includes("round")) sc -= 5;
+    for (const k in dens) if (l.includes(k)) { sc += dens[k]; break; }
+    return sc;
+  };
+  const best = names.map((n) => [n, score(n)]).filter((x) => x[1] > 0).sort((a, b) => b[1] - a[1])[0];
+  return best ? zip.file(best[0]).async("blob") : null;
+}
+
+async function toThumb(blob, size = 192) {
+  const bmp = await createImageBitmap(blob);
+  const c = document.createElement("canvas");
+  c.width = c.height = size;
+  const r = Math.max(size / bmp.width, size / bmp.height);
+  const w = bmp.width * r, h = bmp.height * r;
+  c.getContext("2d").drawImage(bmp, (size - w) / 2, (size - h) / 2, w, h);
+  return new Promise((res) => c.toBlob(res, "image/png"));
+}
+
+async function makeIcon(file, path) {
+  const cat = catOf(file.name);
+  let blob = null;
+  if (cat === "image" && file.type !== "image/svg+xml") blob = file;
+  else if (cat === "apk" && /\.apk$/i.test(file.name)) {
+    try { blob = await apkIcon(file); } catch (e) { return { why: "Gagal membaca isi APK: " + (e.message || e) }; }
+    if (!blob) return { why: "Ikon tidak ditemukan di dalam APK (nama resource diacak atau ikonnya berbentuk adaptif)." };
+  }
+  if (!blob) return {};
+  try {
+    const key = "icons/" + path + ".png";
+    const { error } = await sb.storage.from(BUCKET).upload(key, await toThumb(blob), { contentType: "image/png" });
+    if (error) return { why: "Ikon gagal diunggah: " + error.message };
+    return { url: sb.storage.from(BUCKET).getPublicUrl(key).data.publicUrl };
+  } catch (e) { return { why: "Ikon gagal diproses: " + (e.message || e) }; }
+}
+
+function toast(msg, bg = "bg-mint") {
+  const el = document.createElement("div");
+  el.className = `toast nb ${bg} w-full max-w-sm px-4 py-3 font-semibold`;
+  el.textContent = msg;
+  $("#toasts").append(el);
+  setTimeout(() => el.remove(), 2800);
+}
+
+async function copy(text) {
+  try { await navigator.clipboard.writeText(text); }
+  catch { const t = document.createElement("textarea"); t.value = text; document.body.append(t); t.select(); document.execCommand("copy"); t.remove(); }
+  toast("Link disalin");
+}
+
+async function share(id, name) {
+  const url = shareUrl(id);
+  if (navigator.share) { try { await navigator.share({ title: name, text: "Unduh file: " + name, url }); return; } catch (e) { if (e.name === "AbortError") return; } }
+  copy(url);
+}
+
+$("#maxLabel").textContent = MAX_MB + " MB";
+
+const configured = !SUPABASE_URL.startsWith("ISI_");
+let sb, files = [], filter = "all", token = null, authed = false, liveOn = false;
+
+if (!configured) $("#setupWarn").classList.remove("hidden");
+else sb = createClient(SUPABASE_URL, SUPABASE_KEY);
+
+function chips() {
+  const counts = files.reduce((a, f) => (a[f.cat] = (a[f.cat] || 0) + 1, a), {});
+  const items = [["all", "Semua", files.length], ...Object.entries(CATS).map(([k, v]) => [k, v.label, counts[k] || 0])];
+  $("#chips").innerHTML = items.map(([k, l, n]) => `
+    <button role="tab" aria-selected="${filter === k}" data-cat="${k}" class="nb press shrink-0 px-4 py-2 font-semibold ${filter === k ? "bg-ink text-paper" : "bg-white"}" style="box-shadow:3px 3px 0 0 #16130F">${l} <span class="${filter === k ? "text-sun" : "text-ink/60"}">${n}</span></button>`).join("");
+}
+
+function card(f) {
+  const c = CATS[f.cat];
+  return `
+  <article class="nb ${c.bg === "bg-paper" ? "bg-white" : "bg-white"} flex flex-col">
+    <div class="flex items-center gap-3 border-b-[3px] border-ink ${c.bg} p-3">
+      <div class="flex h-12 w-12 shrink-0 items-center justify-center overflow-hidden border-[3px] border-ink bg-white">${f.icon_url ? `<img src="${esc(f.icon_url)}" alt="" loading="lazy" class="h-full w-full object-cover">` : icon(c.icon)}</div>
+      <div class="min-w-0">
+        <h3 class="truncate font-display text-lg font-bold" title="${esc(f.name)}">${esc(f.name)}</h3>
+        <p class="text-sm font-medium">${c.label} - ${fmtSize(f.size)}</p>
+      </div>
+    </div>
+    <div class="flex items-center justify-between gap-2 px-3 pt-3 text-sm">
+      <span>${fmtDate(f.created_at)}</span>
+      <span class="font-semibold" data-dlc="${f.id}">${f.downloads || 0} unduhan</span>
+    </div>
+    <div class="mt-3 grid ${token ? "grid-cols-[1fr_auto_auto_auto]" : "grid-cols-[1fr_auto_auto]"} gap-2 p-3 pt-0">
+      <a href="${esc(dl(f.url))}" data-dl="${f.id}" class="nb press flex items-center justify-center gap-2 bg-sun px-3 py-2 font-bold" style="box-shadow:3px 3px 0 0 #16130F">${icon("i-down", "h-5 w-5")}Unduh</a>
+      <button data-copy="${f.id}" aria-label="Salin link ${esc(f.name)}" class="nb press bg-white p-2" style="box-shadow:3px 3px 0 0 #16130F">${icon("i-link", "h-5 w-5")}</button>
+      <button data-share="${f.id}" aria-label="Bagikan ${esc(f.name)}" class="nb press bg-sky p-2" style="box-shadow:3px 3px 0 0 #16130F">${icon("i-share", "h-5 w-5")}</button>
+      ${token ? `<button data-del="${f.id}" aria-label="Hapus ${esc(f.name)}" class="nb press bg-coral p-2" style="box-shadow:3px 3px 0 0 #16130F">${icon("i-trash", "h-5 w-5")}</button>` : ""}
+    </div>
+  </article>`;
+}
+
+function render() {
+  const q = $("#q").value.trim().toLowerCase();
+  const list = files.filter((f) => (filter === "all" || f.cat === filter) && f.name.toLowerCase().includes(q));
+  $("#grid").innerHTML = list.map(card).join("");
+  $("#empty").classList.toggle("hidden", list.length > 0);
+  $("#count").textContent = list.length + " file";
+  chips();
+}
+
+async function load() {
+  if (!configured) { render(); return; }
+  try {
+    const { data, error } = await sb.from("files").select("*").order("created_at", { ascending: false }).limit(60);
+    if (error) throw error;
+    files = data;
+  } catch (e) { toast("Gagal memuat daftar file. Cek tabel dan policy Supabase.", "bg-coral"); }
+  render();
+}
+
+async function showShared(id) {
+  const box = $("#shared");
+  box.classList.remove("hidden");
+  if (!configured) { box.innerHTML = ""; return; }
+  try {
+    const q = sb.from("files").select("*");
+    const { data: f, error } = await (UUID.test(id) ? q.eq("id", id) : q.eq("slug", id.toLowerCase())).single();
+    if (error || !f) throw new Error("none");
+    shownFile = f;
+    const c = CATS[f.cat] || CATS.other;
+    box.innerHTML = `
+    <div class="pop nb bg-white">
+      <div class="stripe h-3 border-b-[3px] border-ink"></div>
+      <div class="p-5 sm:p-8">
+        <p class="inline-block border-[3px] border-ink ${c.bg} px-3 py-1 font-semibold">Developer membagikan file ini ke kamu</p>
+        <div class="mt-5 flex items-center gap-4">
+          <div class="flex h-20 w-20 shrink-0 items-center justify-center overflow-hidden border-[3px] border-ink ${c.bg}">${f.icon_url ? `<img src="${esc(f.icon_url)}" alt="" class="h-full w-full object-cover">` : icon(c.icon, "h-9 w-9")}</div>
+          <div class="min-w-0">
+            <h2 class="break-words font-display text-2xl font-extrabold sm:text-4xl">${esc(f.name)}</h2>
+            <p class="mt-1 font-medium">${c.label} - ${fmtSize(f.size)} - <span id="sharedDl">${f.downloads || 0}</span> unduhan</p>
+          </div>
+        </div>
+        <div class="mt-6 flex flex-col gap-3 sm:flex-row">
+          <a href="${esc(dl(f.url))}" data-dl="${f.id}" class="nb press flex items-center justify-center gap-2 bg-mint px-6 py-4 font-display text-xl font-extrabold">${icon("i-down")}Unduh sekarang</a>
+          <button data-copy="${f.id}" class="nb press flex items-center justify-center gap-2 bg-white px-6 py-4 font-display text-xl font-bold">${icon("i-link")}Salin link</button>
+        </div>
+      </div>
+    </div>`;
+    box.scrollIntoView({ behavior: "smooth", block: "start" });
+    live((p) => p.eventType === "UPDATE" && setDownloads(p.new.id, p.new.downloads), "id=eq." + f.id);
+    loadOthers(f.id);
+  } catch {
+    box.innerHTML = `<div class="nb bg-coral p-5 font-semibold">File tidak ditemukan atau sudah dihapus. Minta pengirim untuk membagikan ulang link-nya.</div>`;
+    loadOthers(null);
+  }
+}
+
+document.addEventListener("click", (e) => {
+  const t = e.target.closest("[data-cat],[data-copy],[data-share],[data-dl],[data-del],[data-icon]");
+  if (!t) return;
+  if (t.dataset.cat) { filter = t.dataset.cat; render(); }
+  else if (t.dataset.icon) { iconTarget = t.dataset.icon; $("#iconPick").click(); }
+  else if (t.dataset.del) removeFile(t.dataset.del);
+  else if (t.dataset.copy) copy(shareUrl(t.dataset.copy));
+  else if (t.dataset.share) { const f = files.find((x) => x.id === t.dataset.share); share(t.dataset.share, f ? f.name : "File"); }
+  else if (t.dataset.dl && configured) {
+    const id = t.dataset.dl;
+    sb.rpc("increment_downloads", { file_id: id }).then(async ({ error }) => {
+      if (error) return;
+      const { data } = await sb.from("files").select("downloads").eq("id", id).single();
+      if (data) setDownloads(id, data.downloads);
+    }).catch(() => {});
+  }
+});
+$("#q").addEventListener("input", render);
+
+function upload(file) {
+  const li = document.createElement("li");
+  li.className = "pop nb bg-paper p-3";
+  li.style.boxShadow = "3px 3px 0 0 #16130F";
+  li.innerHTML = `<div class="flex items-center justify-between gap-3"><span class="truncate font-semibold"></span><span class="pct shrink-0 font-bold">0%</span></div>
+    <div class="mt-2 h-5 border-[3px] border-ink bg-white"><div class="bar h-full w-0 bg-coral transition-[width]"></div></div>
+    <p class="msg mt-2 hidden text-sm font-semibold"></p>`;
+  li.querySelector("span").textContent = file.name;
+  $("#queue").prepend(li);
+  const bar = li.querySelector(".bar"), pct = li.querySelector(".pct"), msg = li.querySelector(".msg");
+  const fail = (t) => { li.classList.replace("bg-paper", "bg-coral"); msg.textContent = t; msg.classList.remove("hidden"); };
+
+  if (!configured) return fail("Supabase belum dikonfigurasi.");
+  if (file.size > MAX_MB * 1048576) return fail(`Ukuran melebihi ${MAX_MB} MB.`);
+  if (!token) return fail("Sesi login habis. Masuk lagi lalu coba upload.");
+
+  const safe = file.name.replace(/[^\w.\-]+/g, "_");
+  const path = `${Date.now()}-${Math.random().toString(36).slice(2, 8)}-${safe}`;
+  const xhr = new XMLHttpRequest();
+  xhr.open("POST", `${SUPABASE_URL}/storage/v1/object/${BUCKET}/${path}`);
+  xhr.setRequestHeader("apikey", SUPABASE_KEY);
+  xhr.setRequestHeader("Authorization", "Bearer " + token);
+  xhr.setRequestHeader("Content-Type", file.type || "application/octet-stream");
+  xhr.upload.onprogress = (e) => { if (!e.lengthComputable) return; const p = Math.round(e.loaded / e.total * 100); bar.style.width = p + "%"; pct.textContent = p + "%"; };
+  xhr.onerror = () => fail("Upload gagal. Cek koneksi internet dan Project URL.");
+  xhr.onload = async () => {
+    if (xhr.status < 200 || xhr.status >= 300) {
+      let m = ""; try { m = JSON.parse(xhr.responseText).message; } catch {}
+      return fail(`Upload gagal (${xhr.status}). ${m || "Cek policy Storage."}`);
+    }
+    const url = sb.storage.from(BUCKET).getPublicUrl(path, { download: safe }).data.publicUrl;
+    const ic = await makeIcon(file, path).catch((e) => ({ why: String(e) }));
+    const icon_url = ic.url || null;
+    let row, error;
+    for (let i = 0; i < 3; i++) {
+      const sl = i === 0 ? await freeSlug(file.name) : (slug(file.name) || "file") + "-" + Math.random().toString(36).slice(2, 6);
+      ({ data: row, error } = await sb.from("files").insert({ name: file.name, size: file.size, type: file.type, cat: catOf(file.name), url, path, slug: sl, icon_url }).select().single());
+      if (!error || error.code !== "23505") break;
+    }
+    if (error) return fail("File terunggah, tapi data gagal disimpan: " + error.message);
+    bar.classList.replace("bg-coral", "bg-mint");
+    li.classList.replace("bg-paper", "bg-white");
+    msg.innerHTML = `<button class="nb press mr-2 bg-sun px-3 py-1 font-bold" style="box-shadow:2px 2px 0 0 #16130F" data-copy="${row.id}">Salin link</button><button class="nb press bg-sky px-3 py-1 font-bold" style="box-shadow:2px 2px 0 0 #16130F" data-share="${row.id}">Bagikan</button>${icon_url ? "" : `<button class="nb press ml-2 bg-mint px-3 py-1 font-bold" style="box-shadow:2px 2px 0 0 #16130F" data-icon="${row.id}">Pilih ikon</button>`}${ic.why ? `<span class="mt-2 block text-xs font-medium">${esc(ic.why)}</span>` : ""}`;
+    msg.classList.remove("hidden");
+    if (!files.some((x) => x.id === row.id)) files.unshift(row);
+    render();
+    toast("Upload selesai");
+  };
+  xhr.send(file);
+}
+
+const handle = (list) => [...list].forEach(upload);
+$("#pickBtn").addEventListener("click", () => $("#pick").click());
+$("#pick").addEventListener("change", (e) => { handle(e.target.files); e.target.value = ""; });
+const drop = $("#drop");
+["dragenter", "dragover"].forEach((n) => drop.addEventListener(n, (e) => { e.preventDefault(); drop.classList.add("drop-on"); }));
+["dragleave", "drop"].forEach((n) => drop.addEventListener(n, (e) => { e.preventDefault(); drop.classList.remove("drop-on"); }));
+drop.addEventListener("drop", (e) => handle(e.dataTransfer.files));
+
+async function removeFile(id) {
+  const f = files.find((x) => x.id === id);
+  if (!f || !token) return toast("Masuk dulu untuk menghapus file.", "bg-coral");
+  if (!confirm(`Hapus "${f.name}"? File ini tidak bisa diunduh lagi oleh siapa pun.`)) return;
+  const paths = [f.path];
+  if (f.icon_url) paths.push("icons/" + f.path + ".png");
+  const { data, error } = await sb.storage.from(BUCKET).remove(paths);
+  if (error) return toast("Gagal menghapus file: " + error.message, "bg-coral");
+  if (!data || !data.length) {
+    const gone = await fetch(f.url, { method: "HEAD" }).then((r) => r.status === 404 || r.status === 400, () => false);
+    if (!gone) return toast("Ditolak: policy hapus di storage.objects belum aktif atau tidak cocok.", "bg-coral");
+  }
+  const res = await sb.from("files").delete().eq("id", id).select();
+  if (res.error) return toast("File terhapus, tapi data gagal dihapus: " + res.error.message, "bg-coral");
+  if (!res.data || !res.data.length) return toast("File terhapus, tapi policy hapus di tabel files belum aktif.", "bg-coral");
+  files = files.filter((x) => x.id !== id);
+  render();
+  toast("File dihapus");
+}
+
+function live(cb, filter) {
+  const opts = { event: "*", schema: "public", table: "files" };
+  if (filter) opts.filter = filter;
+  sb.channel("files-" + (filter || "all")).on("postgres_changes", opts, cb).subscribe();
+}
+
+function setDownloads(id, n) {
+  const f = files.find((x) => x.id === id);
+  if (f) f.downloads = n;
+  document.querySelectorAll(`[data-dlc="${id}"]`).forEach((e) => (e.textContent = n + " unduhan"));
+  const el = $("#sharedDl");
+  if (el && shownFile && shownFile.id === id) el.textContent = n;
+}
+
+let oPage = 0, oSkip = null;
+async function loadOthers(skipId, reset = true) {
+  try {
+    if (reset) { oPage = 0; oSkip = skipId; files = []; $("#ogrid").innerHTML = ""; }
+    $("#others").classList.remove("hidden");
+    const from = oPage * 12;
+    let q = sb.from("files").select("*").order("created_at", { ascending: false }).range(from, from + 11);
+    if (oSkip) q = q.neq("id", oSkip);
+    const { data, error } = await q;
+    if (error) throw error;
+    files.push(...data);
+    oPage++;
+    if (!files.length) $("#ogrid").innerHTML = `<p class="nb bg-white p-6 text-center font-semibold sm:col-span-2">Belum ada file lain.</p>`;
+    else $("#ogrid").insertAdjacentHTML("beforeend", data.map(card).join(""));
+    $("#omore").classList.toggle("hidden", data.length < 12);
+    $("#ocount").textContent = files.length + (data.length < 12 ? "" : "+") + " file";
+  } catch { $("#others").classList.add("hidden"); }
+}
+$("#omore").addEventListener("click", () => loadOthers(null, false));
+
+let iconTarget = null;
+$("#iconPick").addEventListener("change", async (e) => {
+  const img = e.target.files[0];
+  e.target.value = "";
+  const row = files.find((x) => x.id === iconTarget);
+  if (!img || !row) return;
+  try {
+    const key = "icons/" + row.path + ".png";
+    const { error } = await sb.storage.from(BUCKET).upload(key, await toThumb(img), { contentType: "image/png" });
+    if (error) throw error;
+    const url = sb.storage.from(BUCKET).getPublicUrl(key).data.publicUrl;
+    const r = await sb.from("files").update({ icon_url: url }).eq("id", row.id).select();
+    if (r.error || !r.data || !r.data.length) throw new Error("policy ubah data belum aktif");
+    row.icon_url = url;
+    render();
+    document.querySelectorAll(`[data-icon="${row.id}"]`).forEach((b) => b.remove());
+    toast("Ikon diperbarui");
+  } catch (err) { toast("Gagal mengubah ikon: " + (err.message || err), "bg-coral"); }
+});
+
+function applyAuth(session) {
+  token = session ? session.access_token : null;
+  const on = !!session;
+  ["#hero", "#jelajah", "#logout"].forEach((q) => $(q).classList.toggle("hidden", !on));
+  $("#loginBox").classList.toggle("hidden", on);
+  if (on && !authed) {
+    setTimeout(() => {
+      load();
+      if (!liveOn) {
+        liveOn = true;
+        live((p) => {
+          if (p.eventType === "INSERT") { if (!files.some((x) => x.id === p.new.id)) files.unshift(p.new); }
+          else if (p.eventType === "UPDATE") { const f = files.find((x) => x.id === p.new.id); if (f) Object.assign(f, p.new); }
+          else if (p.eventType === "DELETE") files = files.filter((x) => x.id !== p.old.id);
+          render();
+        });
+      }
+    }, 0);
+  }
+  authed = on;
+}
+
+$("#loginForm").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  if (!configured) return;
+  const btn = $("#loginBtn"), msg = $("#loginMsg");
+  btn.disabled = true; btn.textContent = "Memeriksa...";
+  msg.classList.add("hidden");
+  const { error } = await sb.auth.signInWithPassword({ email: $("#email").value.trim(), password: $("#password").value });
+  btn.disabled = false; btn.textContent = "Masuk";
+  if (error) { msg.textContent = "Email atau password salah."; msg.classList.remove("hidden"); }
+});
+$("#logout").addEventListener("click", () => { if (configured) sb.auth.signOut(); });
+
+const rawF = new URLSearchParams(location.search).get("f");
+const sharedId = rawF ? (rawF.match(UUID) || [rawF])[0] : null;
+if (sharedId) {
+  ["#hero", "#jelajah", "#logout", "#loginBox"].forEach((q) => $(q).remove());
+  showShared(sharedId);
+} else if (configured) sb.auth.onAuthStateChange((_e, session) => applyAuth(session));
+</script>
+</body>
+</html>
